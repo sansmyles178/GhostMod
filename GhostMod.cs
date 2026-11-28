@@ -1,8 +1,6 @@
 using System;
-using System.Reflection;
 using MelonLoader;
-using UnityEngine; // <--- THIS LINE IS CRITICAL
-using Lime;
+using UnityEngine;
 
 namespace GhostFusionMod
 {
@@ -38,8 +36,6 @@ namespace GhostFusionMod
             var playerList = GameObject.Find("FusionPlayerList");
             if (playerList != null)
             {
-                // This is a placeholder. You need to find the actual UI component.
-                // For now, let's just log it.
                 MelonLogger.Msg("Found Player List");
             }
         }
@@ -48,7 +44,5 @@ namespace GhostFusionMod
         {
             MelonLogger.Msg("Restoring Identity");
         }
-    }
-}
     }
 }
