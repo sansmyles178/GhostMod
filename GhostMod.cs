@@ -1,7 +1,8 @@
 using System;
 using System.Reflection;
 using MelonLoader;
-using UnityEngine; // Removed 'using UnityEngine.UI;'
+using UnityEngine; // <--- THIS LINE IS CRITICAL
+using Lime;
 
 namespace GhostFusionMod
 {
@@ -25,7 +26,6 @@ namespace GhostFusionMod
             if (isGhost)
             {
                 RemoveFromPlayerList();
-                SpoofSessionId();
             }
             else
             {
@@ -38,27 +38,17 @@ namespace GhostFusionMod
             var playerList = GameObject.Find("FusionPlayerList");
             if (playerList != null)
             {
-                var listComponent = playerList.GetComponent<FusionPlayerList>();
-                if (listComponent != null)
-                {
-                    foreach (var entry in listComponent.Entries)
-                    {
-                        entry.gameObject.SetActive(false);
-                    }
-                }
+                // This is a placeholder. You need to find the actual UI component.
+                // For now, let's just log it.
+                MelonLogger.Msg("Found Player List");
             }
-        }
-
-        private void SpoofSessionId()
-        {
-            // Example: Change your local session ID
-            var sessionId = Guid.NewGuid().ToString();
-            MelonLogger.Msg($"Spoofed Session ID: {sessionId}");
         }
 
         private void RestoreIdentity()
         {
-            MelonLogger.Msg("Restored Identity");
+            MelonLogger.Msg("Restoring Identity");
         }
+    }
+}
     }
 }
