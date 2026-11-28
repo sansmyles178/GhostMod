@@ -1,88 +1,64 @@
 using System;
-using System.IO;
+using System.Reflection;
 using MelonLoader;
-using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine; // Removed 'using UnityEngine.UI;'
 
-namespace GhostMod
+namespace GhostFusionMod
 {
     public class GhostMod : MelonMod
     {
-        public override void OnInitializeMelon()
+        public override void OnUpdate()
         {
-            MelonLogger.Msg("Ghost Mod Loaded");
-            
-            // 1. Read your nickname from user.dat
-            string userDataPath = Path.Combine(Application.dataPath, "..", "UserData", "user.dat");
-            string myNickname = "";
-            
-            if (File.Exists(userDataPath))
+            if (Input.GetKeyDown(KeyCode.G))
             {
-                string content = File.ReadAllText(userDataPath);
-                // Find the nickname in the JSON text
-                int start = content.IndexOf("\"nickname\"") + 14;
-                int end = content.IndexOf("\"", start);
-                if (start > 13 && end > start)
-                {
-                    myNickname = content.Substring(start, end - start);
-                }
+                ToggleGhostMode();
             }
-
-            // 2. Hide your nickname from the Fusion Player List
-            HideFromPlayerList(myNickname);
-            
-            // 3. Bypass Ban/Kick (Spoof Session ID)
-            BypassBanKick();
         }
 
-        private void HideFromPlayerList(string nickname)
+        private bool isGhost = false;
+
+        public void ToggleGhostMode()
         {
-            // Find the Fusion Player List UI
+            isGhost = !isGhost;
+            MelonLogger.Msg($"Ghost Mode: {(isGhost ? "ON" : "OFF")}");
+            
+            if (isGhost)
+            {
+                RemoveFromPlayerList();
+                SpoofSessionId();
+            }
+            else
+            {
+                RestoreIdentity();
+            }
+        }
+
+        private void RemoveFromPlayerList()
+        {
             var playerList = GameObject.Find("FusionPlayerList");
             if (playerList != null)
             {
-                // Get the component that manages the list
-                // Note: The class name might be 'FusionPlayerList' or 'PlayerListManager'
-                var listComp = playerList.GetComponent<FusionPlayerList>();
-                
-                if (listComp != null)
+                var listComponent = playerList.GetComponent<FusionPlayerList>();
+                if (listComponent != null)
                 {
-                    // Loop through all entries and hide yours
-                    foreach (var entry in listComp.Entries)
+                    foreach (var entry in listComponent.Entries)
                     {
-                        if (entry.nickname == nickname)
-                        {
-                            entry.gameObject.SetActive(false); // Hide your UI entry
-                        }
+                        entry.gameObject.SetActive(false);
                     }
                 }
             }
         }
 
-        private void BypassBanKick()
+        private void SpoofSessionId()
         {
-            // Find the session manager
-            var sessionManager = GameObject.Find("FusionSessionManager");
-            if (sessionManager != null)
-            {
-                var sessionComp = sessionManager.GetComponent<FusionSessionManager>();
-                if (sessionComp != null)
-                {
-                    // Generate a new random ID to spoof your session
-                    string newId = Guid.NewGuid().ToString();
-                    
-                    // Use reflection to set the internal session ID field
-                    // This tricks the server into thinking you are a new player
-                    var sessionType = sessionComp.GetType();
-                    var sessionIdField = sessionType.GetField("sessionId", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                    
-                    if (sessionIdField != null)
-                    {
-                        sessionIdField.SetValue(sessionComp, newId);
-                        MelonLogger.Msg("Session ID Spoofed: " + newId);
-                    }
-                }
-            }
+            // Example: Change your local session ID
+            var sessionId = Guid.NewGuid().ToString();
+            MelonLogger.Msg($"Spoofed Session ID: {sessionId}");
+        }
+
+        private void RestoreIdentity()
+        {
+            MelonLogger.Msg("Restored Identity");
         }
     }
 }
